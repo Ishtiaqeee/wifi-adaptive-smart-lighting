@@ -1,65 +1,97 @@
 # Wi-Fi Enabled Adaptive Smart Lighting and Energy Audit System
 
-**EEE 300: Project** · Department of Electrical and Electronic Engineering, Metropolitan University, Sylhet · Autumn 2026
+**EEE 300: Project** · Department of Electrical and Electronic Engineering, Metropolitan University, Sylhet · 2026
 
-An ESP8266-based adaptive lighting controller. An LDR voltage divider senses ambient light. The NodeMCU smooths the reading in firmware (EMA) and drives a white LED array through a BC547 transistor using 1 kHz PWM, in four modes:
+An ESP8266-based adaptive lighting controller. An LDR voltage divider senses ambient light. A NodeMCU V3 smooths the reading and drives a white LED array through a BC547 transistor using 1 kHz PWM, in four modes:
 
-- **BRIGHT_MIN:** 4% duty in bright ambient light
-- **DIM_AUTO:** proportional dimming between thresholds
-- **DARK_FULL:** 100% duty in the dark
-- **MANUAL:** 100% duty while the override button is engaged
+| Mode | Condition | PWM duty | Status LED |
+|---|---|---|---|
+| BRIGHT_MIN | ADC < 800 | 4 % | Blue |
+| DIM_AUTO | 800 ≤ ADC < 970 | 4–100 % (linear) | Yellow |
+| DARK_FULL | ADC ≥ 970 | 100 % | Red |
+| MANUAL | Push-button override | 100 % | Red |
 
-A web dashboard served by the ESP8266 and a ThingSpeak channel log the ADC reading, duty cycle, mode and estimated energy saving.
+Monitoring:
 
-**[Open the design-stage simulation →](https://ishtiaqeee.github.io/wifi-adaptive-smart-lighting/)**
+- The ESP8266 hosts a dashboard on its own access point at `192.168.4.1`.
+- Readings are uploaded to a ThingSpeak cloud channel every 16 s.
+- A CSV log is kept in the board's flash memory.
 
-## Repository contents
+<p align="center"><img src="media/prototype.jpeg" width="640" alt="Assembled veroboard prototype"><br><em>Assembled veroboard prototype</em></p>
 
-| Path | Contents |
+## Quick links
+
+| | |
 |---|---|
-| `reports/EEE300_Project_Proposal.pdf` | Project proposal: design rationale, circuit analysis, BOM, work plan, CLO matrix |
-| `reports/EEE300_Project_Report.pdf` | Final report: implementation, calibration, test results, data analysis |
-| `docs/index.html` | Design-stage simulation built from the proposal before the hardware (GitHub Pages site) |
-| `latex/` | LaTeX sources of the proposal and report, with figures |
-| `firmware/` | Arduino (ESP8266 core) source. *To be added.* |
-| `media/` | Prototype photograph |
+| Project report (PDF) | [reports/EEE300_Project_Report.pdf](reports/EEE300_Project_Report.pdf) |
+| Project proposal (PDF) | [reports/EEE300_Project_Proposal.pdf](reports/EEE300_Project_Proposal.pdf) |
+| Design-stage simulation (live) | [ishtiaqeee.github.io/wifi-adaptive-smart-lighting](https://ishtiaqeee.github.io/wifi-adaptive-smart-lighting/) |
+| Simulation source | [docs/index.html](docs/index.html) |
+| LaTeX sources | [latex/](latex/) |
 
-## System summary
+## Repository structure
 
-| Item | Value |
-|---|---|
-| Controller | NodeMCU V3 ESP8266 (CH340) |
-| Sensor | LDR with a 10 kΩ divider from 3.3 V, read on A0 |
-| Actuator | BC547 low-side switch driving 5 white LEDs (200 Ω each) from D5/GPIO14 |
-| Control law | Below ADC 800: D = 4%. From 800 to 969: D = 4 + 96·(ADC − 800)/170 %. 970 and above: D = 100% |
-| Monitoring | Wi-Fi AP dashboard at `192.168.4.1`; ThingSpeak upload every 16 s; `/log.csv` in LittleFS |
+```
+├── reports/   Final PDFs: proposal and report
+├── docs/      Design-stage simulation (served by GitHub Pages)
+├── latex/
+│   ├── proposal/   proposal.tex + logo
+│   └── report/     report.tex + all figures
+├── media/     Prototype photograph
+└── firmware/  ESP8266 Arduino source (to be added)
+```
 
 ## Design-stage simulation
 
-`docs/index.html` is a single self-contained page with no dependencies. It was built **before the hardware**, from the parameters in the project proposal, to check the control logic and PWM response in advance.
+`docs/index.html` is a single self-contained web page with no dependencies. It was built **before the hardware**, from the proposal parameters, to check the control logic in advance. It models the firmware loop (100 ms):
 
-It models the proposed firmware loop (100 ms):
+- ADC averaging
+- Mode classification
+- Proportional PWM mapping
+- EMA energy-saving estimate
 
-- 4-sample ADC averaging behind the RC front-end
-- Mode classification at DIM_THRESH = 400 and DARK_THRESH = 850
-- The proportional PWM map
-- The session energy-saving estimate (EMA, α = 0.02)
+It shows:
 
-Thresholds can be edited, as they would be during calibration. The thresholds and divider actually used in the built prototype are given in the report.
+- the PWM waveform on a simulated oscilloscope
+- the operating point on the control characteristic
+- a 60 s time record
+- an exportable data log
 
-Energy saving is **estimated from commanded duty cycle**, not measured electrically.
+Thresholds can be edited, as in calibration. *Live device* mode reads `/data` from the ESP8266 when the page is opened on the board's network.
 
-## Status and planned work
+To run it offline, download `docs/index.html` and open it in any browser.
 
-- [x] Prototype built, calibrated and tested (10/10 functional tests)
-- [ ] Publish firmware (credentials removed)
-- [ ] Measured power consumption with an INA219 to replace the duty-cycle estimate
-- [ ] Longer-duration logging and threshold auto-calibration
+## Building the documents
+
+Both documents compile with **pdfLaTeX**, either on Overleaf or locally with TeX Live or MiKTeX:
+
+```bash
+cd latex/report   && pdflatex report.tex   && pdflatex report.tex
+cd latex/proposal && pdflatex proposal.tex && pdflatex proposal.tex
+```
+
+On Overleaf: upload the contents of one folder as a new project, set the compiler to pdfLaTeX, and recompile. Run the compiler twice, so the table of contents and cross-references are filled in.
+
+## Key results
+
+- 10 of 10 functional tests passed: sensing, mode switching, manual override, dashboard, ThingSpeak, CSV.
+- The measured duty cycle follows the designed control law, for example ADC 859 → 37.2 % (model: 37.3 %).
+- Estimated saving is 96 % in BRIGHT_MIN and 62 % at ADC 861 (DIM_AUTO), relative to always-on operation.
+
+> Energy saving is **estimated from the commanded duty cycle**, not measured electrically. A current sensor (INA219) is planned for direct measurement.
+
+## Planned work
+
+- [ ] Publish firmware (credentials kept in an ignored `secrets.h`)
+- [ ] Measure power consumption with an INA219
+- [ ] Longer logging runs and automatic threshold calibration
 
 ## Author
 
-**Ishtiaq Ahmed**, B.Sc. in EEE, Metropolitan University, Sylhet. Supervised by Ahmed Istiakur Rahman, Lecturer (Senior Grade).
+**Ishtiaq Ahmed**, B.Sc. in EEE, Metropolitan University, Sylhet
+[GitHub](https://github.com/Ishtiaqeee) · [LinkedIn](https://linkedin.com/in/ishtiaqmueee)
+Supervisor: Ahmed Istiakur Rahman, Lecturer (Senior Grade)
 
 ## License
 
-Reports and figures: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Simulator and firmware source: MIT.
+Reports, figures and LaTeX sources: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Simulation and firmware source code: MIT.
