@@ -1,7 +1,7 @@
 <h1 align="center">Wi-Fi Enabled Adaptive Smart Lighting<br>and Energy Audit System</h1>
 
 <p align="center">
-<b>EEE 300: Project</b> · Department of EEE, Metropolitan University, Sylhet · 2026<br>
+<b>EEE 300: Project</b> · Department of EEE, Metropolitan University, Sylhet · Summer 2026<br>
 <a href="https://ishtiaqeee.github.io/wifi-adaptive-smart-lighting/"><b>▶ Try the simulation</b></a> ·
 <a href="reports/EEE300_Project_Report.pdf">Report (PDF)</a> ·
 <a href="reports/EEE300_Project_Proposal.pdf">Proposal (PDF)</a>
@@ -145,20 +145,9 @@ Full analysis, derivations, test tables and references are in the [project repor
 ```
 ├── reports/   Final PDFs: proposal and report
 ├── docs/      Simulation web page (served by GitHub Pages)
-├── latex/     LaTeX sources of both documents, with figures
 ├── media/     Images used in this README
-└── firmware/  ESP8266 source (to be added)
 ```
 
-<details>
-<summary><b>Rebuilding the PDFs</b></summary>
-
-Both documents compile with **pdfLaTeX**, on Overleaf or with TeX Live or MiKTeX. Run the compiler twice so the table of contents is filled in:
-```bash
-cd latex/report   && pdflatex report.tex   && pdflatex report.tex
-cd latex/proposal && pdflatex proposal.tex && pdflatex proposal.tex
-```
-</details>
 
 ## Author
 **Ishtiaq Ahmed**, B.Sc. in Electrical and Electronic Engineering, Metropolitan University, Sylhet
@@ -166,11 +155,13 @@ Supervised by Ahmed Istiakur Rahman, Lecturer (Senior Grade)
 [GitHub](https://github.com/Ishtiaqeee) · [LinkedIn](https://linkedin.com/in/ishtiaqmueee)
 
 ## License
-© 2026 Ishtiaq Ahmed. This repository uses two licenses; see [LICENSE](LICENSE).
+© 2026 Ishtiaq Ahmed. See [LICENSE](LICENSE).
 
-| Content | License | In short |
-|---|---|---|
-| Reports, figures, photographs, LaTeX sources, this README | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) | You may share them with credit. No commercial use. No modified versions. |
-| Simulation code (`docs/`) and firmware (`firmware/`) | [MIT](LICENSE) | You may reuse and modify the code if the copyright notice is kept. |
+| Content | Terms |
+|---|---|
+| Reports, figures, photographs and this README | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). You may share them with credit. No commercial use. No modified versions. |
+| Simulation software (`docs/`) | **All rights reserved.** You may use it online for viewing; you may not copy, modify or redistribute it. |
+
+Source files (LaTeX, firmware, simulation source) are kept private and are available to examiners on request.
 
 If you reference this work, please cite: *I. Ahmed, "Wi-Fi Enabled Adaptive Smart Lighting and Energy Audit System Using ESP8266," EEE 300 Project Report, Metropolitan University, Sylhet, 2026.*
