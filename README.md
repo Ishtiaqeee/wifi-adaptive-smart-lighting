@@ -11,7 +11,7 @@ An ESP8266-based adaptive lighting controller. An LDR voltage divider senses amb
 
 A web dashboard served by the ESP8266 and a ThingSpeak channel log the ADC reading, duty cycle, mode and estimated energy saving.
 
-**[Open the design-stage simulation →](https://<ishtiaqeee>.github.io/wifi-adaptive-smart-lighting/)**
+**[Open the design-stage simulation →](https://ishtiaqeee.github.io/wifi-adaptive-smart-lighting/)**
 
 ## Repository contents
 
